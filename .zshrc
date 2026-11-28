@@ -84,15 +84,15 @@ y() {
 }
 
 # fzf
-export FZF_DEFAULT_OPTS='--height 50% --layout reverse --border --info inline-right --bind ctrl-/:toggle-preview'
+# reverse + preview up: preview on top, search bar in the middle, list below
+export FZF_DEFAULT_OPTS='--layout reverse --border --info inline-right --preview "$XDG_CONFIG_HOME/fzf/preview {}" --preview-window up,50% --bind ctrl-/:toggle-preview,ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up'
 export FZF_CTRL_T_COMMAND='fd --hidden --follow --exclude .git'
-export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always --line-range :300 {} 2>/dev/null || eza -T -L 2 --icons always --color always {}'"
 export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
-export FZF_ALT_C_OPTS="--preview 'eza -T -L 2 --icons always --color always {}'"
-export FZF_CTRL_R_OPTS="--bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort' --header 'ctrl-y: copy'"
+export FZF_CTRL_R_OPTS="--preview-window hidden --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort' --header 'ctrl-y: copy'"
 _fzf_compgen_path() { fd --hidden --follow --exclude .git . "$1"; } # **<Tab> uses fd
 _fzf_compgen_dir() { fd --type d --hidden --follow --exclude .git . "$1"; }
 source <(fzf --zsh)
+bindkey '^f' fzf-cd-widget # default Alt-C; rex types ç for Option-C, so use Ctrl-F
 
 eval "$(zoxide init --cmd cd zsh)"
 
