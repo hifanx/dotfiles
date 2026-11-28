@@ -1,42 +1,56 @@
 #!/usr/bin/env bash
-# fzf preview for any line: folders, images, PDFs, archives; text and file:line go to the bundled fzf-preview.sh.
+# fzf preview for any line: folders, images, PDFs, archives, DMGs, other binaries (mdls); text and file:line go to the bundled fzf-preview.sh.
 f=${1/#\~\//$HOME/}
 
 # Not a path (e.g. a `brew list` line): show the line itself.
-[[ -e $f || -e ${f%%:*} ]] || { printf '%s\n' "$1"; exit; }
+[[ -e $f || -e ${f%%:*} ]] || {
+  printf '%s\n' "$1"
+  exit
+}
 [[ -d $f ]] && exec eza -T -L 2 --icons always --color always "$f"
+# iCloud placeholder (Optimize Mac Storage): reading it fails, so say so.
+[[ $(stat -f %Sf "$f" 2>/dev/null) == *dataless* ]] && {
+  echo "iCloud: not downloaded"
+  exit
+}
 
 image() {
   # rex/ghostty/kitty speak the kitty graphics protocol, and fzf passes it through.
-  [[ $TERM_PROGRAM == rex || $TERM_PROGRAM == ghostty || -n $KITTY_WINDOW_ID ]] || { file -b "$f"; return; }
+  [[ $TERM_PROGRAM == rex || $TERM_PROGRAM == ghostty || -n $KITTY_WINDOW_ID ]] || {
+    file -b "$f"
+    return
+  }
+  # t=t: the terminal reads then deletes the file; ghostty only accepts /tmp paths containing "tty-graphics-protocol".
   local png
-  png=$(mktemp) || return
-  sips -s format png -Z 800 "$f" --out "$png" >/dev/null 2>&1 || { rm -f "$png"; file -b "$f"; return; }
+  png=$(mktemp /tmp/tty-graphics-protocol.XXXXXX) || return
+  sips -s format png -Z 800 "$f" --out "$png" >/dev/null 2>&1 || {
+    rm -f "$png"
+    file -b "$f"
+    return
+  }
   # Fit inside the pane without stretching (a cell is about twice as tall as wide).
   read -r w h < <(sips -g pixelWidth -g pixelHeight "$png" | awk '/pixel/{printf "%s ", $2}')
   local cols=$FZF_PREVIEW_COLUMNS rows=$((FZF_PREVIEW_LINES - 1)) size
   if ((w * rows * 2 <= h * cols)); then size="r=$rows"; else size="c=$cols"; fi
-  printf '\e_Ga=d,q=2\e\\'
-  # Kitty protocol sends base64 in chunks of at most 4096 bytes; m=1 means more chunks follow.
-  { base64 -i "$png" | tr -d '\n' | fold -w 4096; echo; } | {
-    local head="a=T,f=100,q=2,$size," cur next
-    read -r cur
-    while read -r next; do
-      printf '\e_G%sm=1;%s\e\\' "$head" "$cur"
-      head= cur=$next
-    done
-    printf '\e_G%sm=0;%s\e\\' "$head" "$cur"
-  }
-  rm -f "$png"
+  # \134 = backslash (ST is ESC \); a literal '\\' trips shellcheck SC1003. Format repeats per arg: delete, then draw.
+  printf '\e_G%s\e\134' "a=d,q=2" "a=T,f=100,t=t,q=2,$size;$(printf %s "$png" | base64)"
 }
 
+# `file` misreads disk images as xz/zlib, so match by name.
+[[ $f == *.[dD][mM][gG] ]] && exec diskutil image info "$f"
+
 case $(file -b --mime-type "$f") in
-  image/*) image ;;
-  application/pdf)
-    osascript -l JavaScript -e 'ObjC.import("Quartz")
+image/*) image ;;
+application/pdf)
+  osascript -l JavaScript -e 'ObjC.import("Quartz")
       function run(a) { const d = $.PDFDocument.alloc.initWithURL($.NSURL.fileURLWithPath(a[0])); return d.isNil() ? "" : d.string.js }' \
-      "$f" 2>/dev/null | head -500 ;;
-  application/zip | application/x-tar | application/gzip | application/x-bzip2 | application/x-xz | \
-    application/x-7z-compressed | application/x-rar | application/vnd.rar) tar -tf "$f" ;;
-  *) exec fzf-preview.sh "$1" ;;
+    "$f" 2>/dev/null | head -500
+  ;;
+application/zip | application/x-tar | application/gzip | application/x-bzip2 | application/x-xz | \
+  application/x-7z-compressed | application/x-rar | application/vnd.rar) tar -tf "$f" ;;
+*)
+  # fzf-preview.sh only names binary types in one line; show Finder-style details instead.
+  [[ $(file -b --mime-encoding "$f") == binary ]] || exec fzf-preview.sh "$1"
+  mdls "$f" | rg -v '\(null\)|_Ranking|FS(CreatorCode|TypeCode|FinderFlags|Label|Invisible|IsExtensionHidden|Owner|HasCustomIcon|IsStationery|NodeCount)|DocumentIdentifier' | sed 's/^_*kMDItem//'
+  ;;
 esac
