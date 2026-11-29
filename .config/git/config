@@ -28,5 +28,10 @@
     diffFilter = delta --color-only
 [delta]
     navigate = true
+    syntax-theme = isekai
+    plus-style = syntax "#12261E"
+    minus-style = syntax "#221925"
+    minus-emph-style = bold syntax "#493941"
+    plus-emph-style = bold syntax "#3E463B"
 [commit]
     template = ~/.config/git/gitmessage
