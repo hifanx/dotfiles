@@ -98,6 +98,8 @@ bindkey '^f' fzf-cd-widget # default Alt-C; rex types ç for Option-C, so use Ct
 # fzf-git.sh: ^G is list-expand; with KEYTIMEOUT=1 it fires before ^G^F lands, so free it as a pure prefix
 bindkey -M viins -r '^G'; bindkey -M vicmd -r '^G'
 zinit light-mode depth"1" src"fzf-git.sh" for junegunn/fzf-git.sh
+# zle -M help gets wiped by zsh-autocomplete's list redraw; print it above the prompt instead
+functions[fzf-git-?list_bindings-widget]='zle -I; _fzf_git_list_bindings'
 # fzf-git.sh finds the repo from $PWD; on a `yadm …` line, point it at the yadm repo,
 # and drop the files picker's --untracked-files=all (it would list all of ~)
 _fzf_git_yadm() {
