@@ -36,5 +36,5 @@ customCommands:
         title: "Intent (optional, Enter to skip)"
         key: "Intent"
     command: >
-      bash "$HOME/.config/lazygit/commit-msg-pi.sh" {{.Form.Intent | quote}}
+      bash "$HOME/.local/scripts/commit-msg-pi.sh" {{.Form.Intent | quote}}
     output: terminal

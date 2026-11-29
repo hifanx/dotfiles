@@ -5,12 +5,14 @@
     autocrlf = input
     quotepath = off
     editor = nvim
+	pager = delta
 [color]
     ui = true
 [alias]
     dlog = -c diff.external=difft log --ext-diff
     dshow = -c diff.external=difft show --ext-diff
     ddiff = -c diff.external=difft diff
+	ai = !bash \"$HOME/.local/scripts/commit-msg-pi.sh\"
 [init]
     defaultBranch = main
 [branch]
@@ -23,3 +25,8 @@
     conflictStyle = zdiff3
 [interactive]
     singleKey = true
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+[commit]
+	template = ~/.config/git/gitmessage

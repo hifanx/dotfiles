@@ -11,6 +11,8 @@ fpath=($HOMEBREW_PREFIX/share/zsh/site-functions $fpath) # brew completions; /bi
 
 # zinit auto-installs itself and plugins. Update: zinit self-update; zinit update --parallel
 ZINIT_HOME=$XDG_DATA_HOME/zinit/zinit.git
+# plugin installs run compinit; default dump path is ~/.zcompdump
+typeset -gA ZINIT; ZINIT[ZCOMPDUMP_PATH]=$XDG_CACHE_HOME/zsh/zcompdump-$ZSH_VERSION
 [[ -d $ZINIT_HOME/.git ]] || git clone --depth=1 https://github.com/zdharma-continuum/zinit.git $ZINIT_HOME
 source $ZINIT_HOME/zinit.zsh
 
@@ -93,6 +95,19 @@ _fzf_compgen_path() { fd --hidden --follow --exclude .git . "$1"; } # **<Tab> us
 _fzf_compgen_dir() { fd --type d --hidden --follow --exclude .git . "$1"; }
 source <(fzf --zsh)
 bindkey '^f' fzf-cd-widget # default Alt-C; rex types ç for Option-C, so use Ctrl-F
+# fzf-git.sh: ^G is list-expand; with KEYTIMEOUT=1 it fires before ^G^F lands, so free it as a pure prefix
+bindkey -M viins -r '^G'; bindkey -M vicmd -r '^G'
+zinit light-mode depth"1" src"fzf-git.sh" for junegunn/fzf-git.sh
+# fzf-git.sh finds the repo from $PWD; on a `yadm …` line, point it at the yadm repo,
+# and drop the files picker's --untracked-files=all (it would list all of ~)
+_fzf_git_yadm() {
+  [[ $BUFFER != yadm\ * ]] && { $WIDGET; return }
+  local -x GIT_DIR=$XDG_DATA_HOME/yadm/repo.git GIT_WORK_TREE=$HOME
+  git() { command git "${@:#--untracked-files=all}" }
+  $WIDGET
+  unfunction git
+}
+for w in ${(M)${(k)widgets}:#fzf-git-*-widget}; zle -N $w _fzf_git_yadm
 
 eval "$(zoxide init --cmd cd zsh)"
 

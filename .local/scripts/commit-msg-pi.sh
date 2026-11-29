@@ -155,4 +155,8 @@ if [ ! -s "$msg_file" ]; then
   exit 1
 fi
 
+# -F skips commit.template, so append it as a reference; git strips the # lines
+tpl=$(git config --type=path --get commit.template || true)
+[ -r "$tpl" ] && { echo; cat "$tpl"; } >>"$msg_file"
+
 exec git commit -e -F "$msg_file"
