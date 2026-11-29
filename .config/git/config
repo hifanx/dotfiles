@@ -11,19 +11,12 @@
     dlog = -c diff.external=difft log --ext-diff
     dshow = -c diff.external=difft show --ext-diff
     ddiff = -c diff.external=difft diff
-[commit]
-    template = /Users/sif/.config/git/gitmessage
-    verbose = true
 [init]
     defaultBranch = main
 [branch]
     sort = -committerdate
 [diff]
     algorithm = histogram
-[push]
-    autoSetupRemote = true
-[help]
-    autocorrect = prompt
 [rebase]
     autoSquash = true
 [merge]
