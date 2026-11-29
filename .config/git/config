@@ -9,9 +9,6 @@
 [color]
     ui = true
 [alias]
-    dlog = -c diff.external=difft log --ext-diff
-    dshow = -c diff.external=difft show --ext-diff
-    ddiff = -c diff.external=difft diff
     ai = !bash \"$HOME/.local/scripts/commit-msg-pi.sh\"
 [init]
     defaultBranch = main

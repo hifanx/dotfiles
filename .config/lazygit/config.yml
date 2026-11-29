@@ -23,10 +23,6 @@ gui:
       "*": "#CDC1FF" # purple_bright
   showIcons: true
   nerdFontsVersion: "3"
-git:
-  diffRenderers:
-    - command: difft --color=always --syntax-highlight=on --tab-width=2
-      type: extDiff
 customCommands:
   - key: "<c-g>"
     description: "Generate AI commit message (pi)"

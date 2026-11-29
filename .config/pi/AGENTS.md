@@ -39,7 +39,6 @@ Fix introduced issues and rerun affected checks; repeat only for failures/diagno
 Prefer listed tools, fallback silently:
 
 - `rg`/`fd` over `grep`/`find`.
-- `difft` for noisy diffs; `git diff` for patches.
 - Never use `find -exec`/chained `xargs` when readable `fd -x` or `rg -l | xargs` pipelines suffice.
 - JSON: `jq`; YAML/TOML: `yq`.
 - GitHub: `gh` whenever supported, never scraping or direct REST.
