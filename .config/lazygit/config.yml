@@ -23,6 +23,11 @@ gui:
       "*": "#CDC1FF" # purple_bright
   showIcons: true
   nerdFontsVersion: "3"
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never
+      colorArg: always
+
 customCommands:
   - key: "<c-g>"
     description: "Generate AI commit message (pi)"
