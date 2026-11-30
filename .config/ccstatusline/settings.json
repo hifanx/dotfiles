@@ -11,23 +11,12 @@
         }
       },
       {
-        "id": "bb4458e4-bada-4e3d-9815-9e97ed83e4f6",
-        "type": "separator"
-      },
-      {
-        "id": "c7e1a0f2-1b3d-4e5f-8a9b-0c1d2e3f4a5b",
-        "type": "custom-text",
-        "color": "",
-        "customText": "󱁤 "
-      },
-      {
-        "id": "94db689c-788c-45bb-b638-d0b63107d789",
-        "type": "skills",
-        "color": "",
-        "rawValue": true,
+        "id": "b07239ea-c5a2-4a6f-8254-14302f7ff9ee",
+        "type": "thinking-effort",
         "metadata": {
-          "mode": "current"
-        }
+          "label": " "
+        },
+        "color": "brightBlack"
       },
       {
         "id": "ccf6422e-a0d4-4b61-b86d-a5a7c4a42400",
@@ -47,7 +36,7 @@
       {
         "id": "df0bd46c-075d-4beb-8cc3-2735abcb07bd",
         "type": "context-bar",
-        "color": "gradient:mind",
+        "color": "gradient:atlas",
         "metadata": {
           "display": "slider-only",
           "label": ""
