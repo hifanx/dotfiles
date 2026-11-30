@@ -29,3 +29,7 @@ Prefer listed tools, fallback silently:
 - Never use `find -exec`/chained `xargs` when readable `fd -x` or `rg -l | xargs` pipelines suffice.
 - JSON: `jq`; YAML/TOML: `yq`.
 - GitHub: `gh` whenever supported, never scraping or direct REST.
+
+## Terminal coaching
+
+Terminal how-to questions: use the terminal-coach skill.
