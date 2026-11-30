@@ -1,3 +1,11 @@
+# YouTube
+
+- YouTube @handle → videos-only RSS feed for FreshRSS
+
+> UULF = videos only (no Shorts/live), UUSH = Shorts only, UULV = livestreams only, UU = all uploads
+
+`curl -sL https://www.youtube.com/@{{handle}} | rg -o '"externalId":"UC([^"]+)"' -r 'https://www.youtube.com/feeds/videos.xml?playlist_id=UULF$1'`
+
 # Symbol layer
 
 - Layer 3
