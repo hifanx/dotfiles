@@ -16,20 +16,13 @@
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "mattpocock-skills@claude-plugins-official": true,
-    "context7@anthropic-plugin-directory": true,
-    "logo-design@logo-design-skill": true
+    "context7@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
-    },
-    "logo-design-skill": {
-      "source": {
-        "source": "github",
-        "repo": "kaankiziltug/logo-design-skill"
       }
     }
   },
