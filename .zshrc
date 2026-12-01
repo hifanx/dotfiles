@@ -72,6 +72,7 @@ alias g='lazygit'
 alias ly='yadm enter lazygit'
 alias oc='opencode'
 alias ds='find ~ -type f -name ".DS_Store" -delete'
+alias comfy='(cd /Volumes/Code/comfyui && .venv/bin/python main.py)' # foreground; Ctrl-C stops it
 
 # yazi: cd into the dir yazi exits in
 y() {
@@ -122,18 +123,3 @@ alias -g -- --help='--help 2>&1 | bat --language=help --style=plain' # colorize 
 # p10k configure writes to ${POWERLEVEL9K_CONFIG_FILE:-${ZDOTDIR:-~}/.p10k.zsh}; pin it.
 typeset -g POWERLEVEL9K_CONFIG_FILE=$XDG_CONFIG_HOME/zsh/p10k.zsh
 [[ -f $POWERLEVEL9K_CONFIG_FILE ]] && source $POWERLEVEL9K_CONFIG_FILE
-
-# Re-patch Krita's bundled Python after app updates to keep ~/.matplotlib clean (GUI apps don't get .zshenv).
-krita-fix() {
-    local f=/Applications/Krita.app/Contents/Frameworks/Python.framework/Versions/3.13/lib/python3.13/sitecustomize.py
-    [[ -f $f ]] || {
-        echo "Krita not found at expected path"
-        return 1
-    }
-    grep -q MPLCONFIGDIR "$f" && {
-        echo "already patched"
-        return
-    }
-    printf '\nimport os\nos.environ.setdefault("MPLCONFIGDIR", os.path.expanduser("~/.cache/matplotlib"))\n' >>"$f"
-    echo "patched"
-}
