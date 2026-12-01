@@ -30,7 +30,7 @@
     "accent": "green_bright",
     "border": "border",
     "borderAccent": "cyan",
-    "borderMuted": "base",
+    "borderMuted": "border",
     "success": "green_bright",
     "error": "red_bright",
     "warning": "yellow_bright",

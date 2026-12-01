@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ExtensionAPI, getAgentDir } from "@earendil-works/pi-coding-agent";
+import claudeMemory from "./claude-memory.ts";
 import harpoon from "./harpoon.ts";
 import stash from "./stash.ts";
 
@@ -20,4 +21,5 @@ export default function (pi: ExtensionAPI) {
   }
   harpoon(pi, cfg);
   stash(pi, cfg);
+  claudeMemory(pi);
 }

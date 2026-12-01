@@ -5,7 +5,9 @@
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
   "skills": [
-    "~/.config/pi/.agents/skills"
+    "~/.config/pi/.agents/skills",
+    "~/.config/claude/skills/*",
+    "!~/.config/claude/skills/synced"
   ],
   "enableInstallTelemetry": false,
   "showCacheMissNotices": true,
