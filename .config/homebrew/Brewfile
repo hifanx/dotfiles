@@ -1,7 +1,6 @@
-tap "aimessoft/nipaplay-reload", "https://github.com/AimesSoft/homebrew-nipaplay-reload.git", trusted: true
 tap "buo/cask-upgrade", trusted: true
-tap "nikitabobko/tap", trusted: true
-tap "omlahore/tap"
+tap "nikitabobko/tap", trusted: true # aerospace
+tap "omlahore/tap" # removemacai
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Modern, maintained replacement for ls
@@ -70,17 +69,16 @@ cask "claude-code"
 cask "discord"
 # Web browser
 cask "firefox"
+# Monospaced coding font with CJK glyphs
 cask "font-maple-mono-cn"
+# Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
-# Chromium-based web browser
-cask "helium-browser"
 # Free and open-source painting and sketching program
 cask "krita"
 # Free cross-platform office suite, fresh version
 cask "libreoffice"
 # Media player
 cask "movist-pro"
-cask "aimessoft/nipaplay-reload/nipaplay-reload", trusted: true
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Instant messaging tool
