@@ -13,3 +13,7 @@
 !/mods/
 /mods/*
 !/mods/user-msg-style/
+!/skills/
+/skills/*
+!/skills/prose-coach/
+!/skills/terminal-coach/
