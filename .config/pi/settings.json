@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "isekai",
   "defaultProvider": "claude-code",
   "defaultModel": "claude-opus-5-5",
@@ -10,7 +10,6 @@
     "!~/.config/claude/skills/synced"
   ],
   "enableInstallTelemetry": false,
-  "showCacheMissNotices": true,
   "showHardwareCursor": true,
   "packages": [
     "npm:pi-web-access",
@@ -63,5 +62,11 @@
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:pi-cc-extensions\",\"scope\":\"user\"}": "1.0.24"
   },
-  "editorPaddingX": 1
+  "editorPaddingX": 1,
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }
