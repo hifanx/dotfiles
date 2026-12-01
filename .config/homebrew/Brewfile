@@ -1,6 +1,6 @@
 tap "buo/cask-upgrade", trusted: true
-tap "nikitabobko/tap", trusted: true # aerospace
-tap "omlahore/tap" # removemacai
+tap "nikitabobko/tap", trusted: true
+tap "omlahore/tap"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # Modern, maintained replacement for ls
@@ -60,7 +60,7 @@ cask "adobe-creative-cloud"
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
 # Application launcher and productivity software
-cask "alfred"
+cask "alfred@5"
 # Tool to flash OS images to SD cards & USB drives
 cask "balenaetcher"
 # Terminal-based AI coding assistant
