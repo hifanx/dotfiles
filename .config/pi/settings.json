@@ -6,8 +6,8 @@
   "defaultThinkingLevel": "high",
   "skills": [
     "~/.config/pi/.agents/skills",
-    "~/.config/claude/skills/*",
-    "!~/.config/claude/skills/synced"
+    "~/.config/claude/skills",
+    "!~/.config/claude/skills/synced/**"
   ],
   "enableInstallTelemetry": false,
   "showHardwareCursor": true,
