@@ -73,8 +73,6 @@ cask "firefox"
 cask "font-maple-mono-cn"
 # Icon-only font providing Nerd Fonts symbols for terminal fallback
 cask "font-symbols-only-nerd-font"
-# Free and open-source painting and sketching program
-cask "krita"
 # Free cross-platform office suite, fresh version
 cask "libreoffice"
 # Media player
