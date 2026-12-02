@@ -299,7 +299,7 @@ local hl = {
     ['@markup.link.url'] = { link = '@markup.link' },
 
     ['@markup.raw'] = { fg = c.red, bold = true },
-    ['@markup.raw.block'] = { bg = c.mantle },
+    -- ['@markup.raw.block'] --> @markup.raw
 
     ['@markup.list'] = { fg = c.subtext },
     ['@markup.list.checked'] = { fg = c.green, strikethrough = true },

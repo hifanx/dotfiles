@@ -48,7 +48,6 @@ require('conform').setup({
         sh = { 'shfmt' },
         bash = { 'shfmt' },
         toml = { 'taplo' },
-        java = { 'google-java-format' },
         rust = { 'rustfmt' },
     },
     format_after_save = function()
@@ -64,7 +63,6 @@ require('conform').setup({
     end,
     formatters = {
         shfmt = { append_args = { '-i', '2' } },
-        ['google-java-format'] = { append_args = { '--aosp' } },
         rustfmt = { options = { default_edition = '2024' } },
     },
 })
