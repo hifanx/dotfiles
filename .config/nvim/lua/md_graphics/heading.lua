@@ -1,31 +1,23 @@
 -- ╭─────────────────────────────────────────────────────────╮
 -- │ Scaled gradient headings for render-markdown            │
--- │ H1–H3: Kitty images (Unicode placeholders), Rex/Kitty   │
+-- │ H1–H3: Kitty images (see kitty.lua)                     │
 -- │ H4–H6 (and H1–H3 until the image is ready): gradient    │
 -- ╰─────────────────────────────────────────────────────────╯
--- NOTE: build the rasterizer once (macOS, Xcode CLT), then restart nvim:
---   mkdir -p ~/.local/share/nvim/scaled_heading && swiftc -O -module-cache-path "$(mktemp -d)" \
---     ~/.config/nvim/lua/scaled_heading/heading.swift -o ~/.local/share/nvim/scaled_heading/heading
 
 -- config {{{
 
+local kitty = require('md_graphics.kitty')
+
 local M = {}
 
--- shortcut: cell size measured for Maple Mono in Rex; re-measure after font/zoom/monitor changes
-local CELL_W, CELL_H = 19, 42
 local FONT = 'MapleMono-CN-Bold'
 local LINE_CELLS = { 3, 2, 1.5 } -- image line height in cells for H1–H3
 local GRADIENT = { 3, 4, 5, 6, 1, 2 } -- @markup.heading.N colors, left → right
 local STEPS = 16
-local BIN = vim.fn.stdpath('data') .. '/scaled_heading/heading'
-local HAS_BIN = vim.fn.executable(BIN) == 1
-local PH = '\u{10EEEE}' -- kitty placeholder; first cell carries the row diacritic, the rest are inferred
-local ROW = { '\u{305}', '\u{30D}', '\u{30E}', '\u{310}' }
-local ID_BASE = vim.fn.getpid() % 4096 * 4096 -- image ids double as 24-bit fg colors
+local BIN = kitty.bin('heading')
+local KEY = 'heading\0'
 
 local query = vim.treesitter.query.parse('markdown', '(atx_heading) @h')
-local cache = {} ---@type table<string, false|{ id: integer, lines: string[] }> false = rendering
-local next_id = 0
 
 -- }}}
 -- gradient {{{
@@ -58,93 +50,13 @@ local function define_gradient()
 end
 
 -- }}}
--- kitty images {{{
-
-local function transmit(id, png, cols, rows)
-    local data, out = vim.base64.encode(png), {}
-    for i = 1, #data, 4096 do
-        local more = i + 4096 <= #data and 1 or 0
-        local ctrl = i == 1
-                and ('a=T,U=1,f=100,t=d,q=2,i=%d,c=%d,r=%d,m=%d'):format(
-                    id,
-                    cols,
-                    rows,
-                    more
-                )
-            or ('q=2,m=%d'):format(more)
-        out[#out + 1] = '\27_G'
-            .. ctrl
-            .. ';'
-            .. data:sub(i, i + 4095)
-            .. '\27\\'
-    end
-    vim.api.nvim_ui_send(table.concat(out))
-end
-
-local function clear()
-    local out = {}
-    for _, img in pairs(cache) do
-        if img then
-            out[#out + 1] = ('\27_Ga=d,d=I,i=%d,q=2\27\\'):format(img.id)
-        end
-    end
-    if #out > 0 then vim.api.nvim_ui_send(table.concat(out)) end
-    cache = {}
-end
-
-local function request(buf, key, text, level, max_w)
-    cache[key] = false
-    local cmd =
-        { BIN, text, FONT, LINE_CELLS[level] * CELL_H, max_w, CELL_W, CELL_H }
-    for _, c in ipairs(colors()) do
-        cmd[#cmd + 1] = ('#%06x'):format(c)
-    end
-    vim.system(vim.tbl_map(tostring, cmd), {}, function(res)
-        vim.schedule(function()
-            if cache[key] ~= false then -- cleared while rendering
-                return
-            end
-            if res.code ~= 0 then
-                return vim.notify_once(
-                    'scaled_heading: ' .. res.stderr,
-                    vim.log.levels.WARN
-                )
-            end
-            local png = res.stdout
-            local function u32(i)
-                local b1, b2, b3, b4 = png:byte(i, i + 3)
-                return ((b1 * 256 + b2) * 256 + b3) * 256 + b4
-            end
-            local cols, rows = u32(17) / CELL_W, u32(21) / CELL_H -- PNG IHDR width/height, padded to cells
-            if rows > #ROW then return end
-            next_id = next_id + 1
-            local id = ID_BASE + next_id
-            transmit(id, png, cols, rows)
-            vim.api.nvim_set_hl(0, 'ScaledHeadingImg' .. id, { fg = id })
-            local lines = {}
-            for r = 1, rows do
-                lines[r] = PH .. ROW[r] .. PH:rep(cols - 1)
-            end
-            cache[key] = { id = id, lines = lines }
-            if vim.api.nvim_buf_is_valid(buf) then
-                require('render-markdown.api').render({ buf = buf })
-            end
-        end)
-    end)
-end
-
--- }}}
 -- handler {{{
 
 ---@param ctx render.md.handler.Context
 ---@return render.md.Mark[]
 function M.parse(ctx)
     local marks = {} ---@type render.md.Mark[]
-    local win = vim.fn.bufwinid(ctx.buf)
-    local info = vim.fn.getwininfo(
-        win ~= -1 and win or vim.api.nvim_get_current_win()
-    )[1]
-    local max_w = (info.width - info.textoff) * CELL_W
+    local max_w = kitty.win_size(ctx.buf) * kitty.CELL_W
     for _, node in query:iter_captures(ctx.root, ctx.buf) do
         local content = node:field('heading_content')[1]
         if content then
@@ -155,22 +67,35 @@ function M.parse(ctx)
                 .get_node_text(content, ctx.buf)
                 :gsub('%s+#+%s*$', '') -- closing ###
             local img
-            if HAS_BIN and level <= #LINE_CELLS then
+            if BIN and level <= #LINE_CELLS then
                 -- images can't show inline markup, so drop links' urls and * / ` markers
                 local plain = text:gsub('%[(.-)%]%b()', '%1'):gsub('[*`]', '')
-                local key = level .. '\0' .. max_w .. '\0' .. plain
-                img = cache[key]
-                if img == nil then
-                    request(ctx.buf, key, plain, level, max_w)
-                end
+                img = kitty.get(
+                    ctx.buf,
+                    KEY .. level .. '\0' .. max_w .. '\0' .. plain,
+                    function()
+                        local cmd = {
+                            BIN,
+                            plain,
+                            FONT,
+                            LINE_CELLS[level] * kitty.CELL_H,
+                            max_w,
+                            kitty.CELL_W,
+                            kitty.CELL_H,
+                        }
+                        for _, c in ipairs(colors()) do
+                            cmd[#cmd + 1] = ('#%06x'):format(c)
+                        end
+                        return cmd
+                    end
+                )
             end
             if img then
                 -- replace the whole line (render-markdown moves these virt_lines onto the next visible row),
                 -- so inline decorations like link icons can't leak next to the image
-                local hl, pad, lines =
-                    'ScaledHeadingImg' .. img.id, (' '):rep(sc), {}
+                local pad, lines = (' '):rep(sc), {}
                 for r, placeholder in ipairs(img.lines) do
-                    lines[r] = { { pad, 'Normal' }, { placeholder, hl } }
+                    lines[r] = { { pad, 'Normal' }, { placeholder, img.hl } }
                 end
                 marks[#marks + 1] = {
                     conceal = true,
@@ -217,11 +142,10 @@ end
 define_gradient()
 vim.api.nvim_create_autocmd('ColorScheme', {
     callback = function()
-        clear()
+        kitty.clear(KEY) -- colors are baked into the PNGs
         define_gradient()
     end,
 })
-vim.api.nvim_create_autocmd('VimLeavePre', { callback = clear })
 
 -- }}}
 

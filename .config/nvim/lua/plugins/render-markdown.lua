@@ -3,10 +3,17 @@ require('render-markdown').setup({
     completions = { lsp = { enabled = true } },
     bullet = { icons = { '' } },
     custom_handlers = {
-        markdown = { extends = true, parse = require('scaled_heading').parse },
+        markdown = {
+            extends = true,
+            parse = require('md_graphics.heading').parse,
+        },
+        markdown_inline = {
+            extends = true,
+            parse = require('md_graphics.image').parse,
+        },
     },
     heading = {
-        enabled = false, -- scaled_heading takes over
+        enabled = false, -- md_graphics.heading takes over
         sign = false,
         position = 'inline',
         icons = { '󰼏  ', '󰼐  ', '󰼑  ', '󰼒  ', '󰼓  ', '󰼔  ' },

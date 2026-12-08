@@ -1,6 +1,6 @@
 // Render TEXT with a horizontal gradient to a PNG on stdout, padded to whole terminal cells.
 // usage: heading TEXT FONT LINE_PX MAX_W CELL_W CELL_H HEX1 HEX2 [HEX...]
-// build: see lua/scaled_heading/init.lua
+// build: see lua/md_graphics/kitty.lua
 import CoreGraphics
 import CoreText
 import Foundation
