@@ -61,12 +61,12 @@ cask "adobe-creative-cloud"
 cask "nikitabobko/tap/aerospace", trusted: true
 # Application launcher and productivity software
 cask "alfred@5"
-# Tool to flash OS images to SD cards & USB drives
-cask "balenaetcher"
 # Terminal-based AI coding assistant
 cask "claude-code"
 # Voice and text chat software
 cask "discord"
+# Tool to flash OS images to SD cards & USB drives
+cask "etcher"
 # Web browser
 cask "firefox"
 # Monospaced coding font with CJK glyphs
@@ -79,8 +79,6 @@ cask "libreoffice"
 cask "movist-pro"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Instant messaging tool
-cask "qq"
 # Terminal multiplexer with persistent sessions
 cask "rex-app"
 # Mesh VPN based on WireGuard
@@ -89,8 +87,6 @@ cask "tailscale-app"
 cask "telegram"
 # VPN and WiFi proxy
 cask "thunder"
-# AI image upscaler
-cask "upscayl"
 # Free messaging and calling application
 cask "wechat"
 mas "GIPHY CAPTURE", id: 668208984
