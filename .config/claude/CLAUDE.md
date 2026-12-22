@@ -33,3 +33,8 @@ Prefer listed tools, fallback silently:
 ## Terminal coaching
 
 Terminal how-to questions: use the terminal-coach skill.
+
+## Web research
+
+- If WebFetch/WebSearch fails, fall back to OpenCLI on nanna (`ssh xuhaifan@10.0.0.12 opencli …`).
+- Community evidence (experiences, reception, trends) or China-specific topics: use OpenCLI alongside WebSearch.
