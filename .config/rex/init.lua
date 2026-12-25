@@ -59,9 +59,8 @@ popup('popup_cheat', 'Popup: cheatsheet', {
     '--bind=ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up',
 })
 
--- toggle: hide popups one by one (they keep running) until none is visible,
--- then show them one by one until none is hidden, then hide again.
-local popup_showing = false
+-- toggle: hide popups one by one (they keep running); when none is visible,
+-- pick which hidden one to show.
 rex.action({
     name = 'popup_toggle',
     title = 'Popup: toggle',
@@ -69,38 +68,45 @@ rex.action({
         local view, err =
             rex.call('session.view', { session_id = ctx.session_id })
         if not view then error(err, 0) end
-        local hidden, visible, focused
+        local hidden, visible = {}, nil
         for _, win in ipairs(view.windows or {}) do
             if win.window_id == view.active_window_id then
                 for _, layer in ipairs(win.layers or {}) do
-                    if layer.kind == 'floating' then
+                    local b = layer.blocks and layer.blocks[1]
+                    if b and layer.kind == 'floating' then
                         if layer.state == 'minimized' then
-                            hidden = layer.layer_id
+                            local t = rex.block.call(
+                                'com.superlogical.terminal',
+                                'title',
+                                { block_id = b.block_id }
+                            )
+                            table.insert(hidden, 1, {
+                                id = layer.layer_id,
+                                title = t and t.title ~= '' and t.title
+                                    or b.label,
+                                subtitle = popup_cwd(b),
+                            })
                         else
                             visible = layer.layer_id
-                            for _, b in ipairs(layer.blocks or {}) do
-                                if b.block_id == ctx.block_id then
-                                    focused = layer.layer_id
-                                end
-                            end
                         end
                     end
                 end
             end
         end
-        if not hidden then
-            popup_showing = false
-        elseif not visible then
-            popup_showing = true
+        local target = visible or #hidden == 1 and hidden[1].id
+        if not target and #hidden > 0 then
+            target = rex.ui.pick({ title = 'Show popup', items = hidden })
+            -- the app refocuses the old pane ~0.2s after the list closes, so show
+            -- the popup after that (rex.sleep doesn't exist inside actions).
+            -- shortcut: fixed wait, raise it if the popup loses focus again.
+            rex.exec({ '/bin/sleep', '0.3' })
         end
-        local target = popup_showing and hidden or focused or visible
-        local state = popup_showing and 'normal' or 'minimized'
         if not target then return end
         local _, e = rex.call('session.set_layer_state', {
             session_id = ctx.session_id,
             layer_id = target,
-            state = state,
-            focus = state == 'normal' or nil,
+            state = visible and 'minimized' or 'normal',
+            focus = not visible or nil,
         })
         if e ~= nil then error(e, 0) end
     end,
