@@ -21,6 +21,8 @@ Only respond during the task if:
 
 Otherwise, stay silent until completion.
 
+Show an inline image when a point is clearer shown than told: see `rules/inline-images.md`.
+
 ## Bash commands
 
 Prefer listed tools, fallback silently:

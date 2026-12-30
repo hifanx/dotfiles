@@ -10,9 +10,11 @@
 !/rules/
 /rules/*
 !/rules/context7.md
+!/rules/inline-images.md
 !/mods/
 /mods/*
 !/mods/user-msg-style/
+!/mods/inline-image/
 !/skills/
 /skills/*
 !/skills/prose-coach/

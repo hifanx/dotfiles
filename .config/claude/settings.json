@@ -4,7 +4,7 @@
     "FORCE_HYPERLINK": "1",
     "CLAUDE_CODE_FORCE_TERMINAL_IMAGES": "1",
     "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/claude/mods/user-msg-style"
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/claude/mods/user-msg-style:~/.config/claude/mods/inline-image"
   },
   "permissions": {
     "defaultMode": "auto"
