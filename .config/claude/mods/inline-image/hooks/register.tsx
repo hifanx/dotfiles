@@ -29,7 +29,7 @@ export const register: Register = on => {
         'Show the user pictures directly in the chat. Use it proactively, in any session, to illustrate a point that is clearer shown than told. Not excessively: when words are just as clear, use words. ' +
         'Make the picture first, from the real thing where you can (run it on a temp copy, then capture or render it), never by changing the user\'s own files. Mark the part that matters if it is not obvious. ' +
         'You do not see what this shows, so Read the file first to check it. Then keep the text short and do not repeat what the picture shows. Up to 3 on a line, short labels. ' +
-        'Not for poster work, which has its own preview.',
+        'In poster work, do not repeat what its preview already shows.',
       inputSchema: {
         type: 'object',
         required: ['images'],
